@@ -1,0 +1,41 @@
+# Pig Rec 설정 파일 (Windows INI 형식)
+# 이 파일을 config.ini 로 복사하여 사용하십시오.
+
+[Camera]
+# 카메라 인덱스 (0-based)
+Index=0
+# 기본 해상도/프레임
+Width=3840
+Height=2160
+Fps=30
+# 수동 고정 촬영 옵션 (자동 모드 해제)
+Exposure=-6
+Gain=32
+WhiteBalance=4600
+AutoExposure=0
+AutoWb=0
+AutoFocus=0
+
+[Storage]
+# 녹화 루트 디렉토리 (미지정 시 사용자가 선택)
+SaveDir=
+# 세그먼트 분할 간격 (초). 3600 = 1시간
+SegmentSeconds=3600
+# 비디오 코덱 (MJPG 권장: 프레임 간 압축 없음)
+Codec=MJPG
+# 24시간 예상 용량 계산용 비트레이트 (Mbps)
+EstimatedBitrateMbps=50
+# 녹화 중 자동 종료 임계치 (백분율, 0~100)
+AutoStopThresholdPercent=95
+# 여유 공간 최소 확보 (GB)
+MinFreeGb=50
+
+[Rosc]
+# 자발순환회복 시각 (YYYY-MM-DD HH:MM:SS, 빈칸이면 세션 시작을 기준)
+Time=
+
+[Ui]
+# 프리뷰 창 제목
+PreviewTitle=Camera Preview
+# 프리뷰 최대 FPS
+PreviewMaxFps=15

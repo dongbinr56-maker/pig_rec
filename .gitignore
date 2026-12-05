@@ -1,0 +1,13 @@
+build/
+*.exe
+*.dll
+*.pdb
+*.obj
+*.idb
+*.ilk
+.vs/
+*.log
+.DS_Thumbs
+output/
+logs/
+config.yaml
