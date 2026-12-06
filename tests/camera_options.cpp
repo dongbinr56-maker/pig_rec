@@ -1,4 +1,7 @@
-// No device or GUI: only the OpenCV property boundary is scripted.
+// No physical device or GUI: native contracts and the legacy OpenCV boundary use fixtures.
+// 인수인계: 실제 장비/GUI 없이 수동 옵션 계약을 검증하는 현재 회귀 시험.
+// 아래 OpenCV 모형은 호환 API를, camera.cpp의 native_contract_test는 실제 네이티브
+// 큐·변환·관측 코드를 검사한다. 장비 드라이버 호환성이나 장시간 성능 시험은 아니다.
 #include "camera.h"
 #include <chrono>
 #include <cstdio>
@@ -9,6 +12,8 @@
 #define CHECK(...) do { if (!(__VA_ARGS__)) { std::printf("line %d: %s\n", __LINE__, #__VA_ARGS__); return false; } } while (false)
 
 using Writes = std::vector<std::pair<int, double>>;
+// 쓰기 호출과 조회 순서를 보관하고 실패값을 주입하는 모형이다. 기본 -1은
+// 구 DSHOW getter의 실패 표식을 재현하며 실제 유효한 0과 구분하도록 설계했다.
 struct Capture final : cv::VideoCapture {
     Writes writes;
     int rejected = -1;
@@ -34,6 +39,7 @@ static bool unknown(const DriverValues& v) {
 }
 static bool unknown(const ApplyResult& r) { return !r.exposure && !r.gain && !r.white_balance && !r.focus; }
 
+// 닫힌 장치에서도 사용자의 요청은 보관하지만 관측값/설정 성공을 만들어내지 않는지 확인한다.
 static bool closed_requests() {
     CameraDevice camera;
     camera.apply_settings(-8, 0, 4200, true, true, true);
@@ -46,6 +52,7 @@ static bool closed_requests() {
     return true;
 }
 
+// 역사적 기본 범위가 드라이버 조회 범위로 잘못 표시되지 않는지 확인한다.
 static bool profile_bounds() {
     const CameraDevice camera;
     const auto r = camera.ranges();
@@ -56,6 +63,7 @@ static bool profile_bounds() {
     return true;
 }
 
+// MSMF 호환 쓰기: 모드별 setter 차이, 중복 쓰기 방지, 거부 결과의 유지가 목적이다.
 static bool msmf_writes() {
     Capture cap;
     camera_detail::Controls controls;
@@ -93,6 +101,7 @@ static bool msmf_writes() {
     return true;
 }
 
+// DSHOW 호환 쓰기: 수동 노출은 모드 전환 성공 후 값을 적용하고 재연결 시 상태를 비운다.
 static bool dshow_writes() {
     Capture cap;
     camera_detail::Controls controls;
@@ -123,6 +132,7 @@ static bool dshow_writes() {
     return true;
 }
 
+// 요청/관측 차이, 조회 시각 범위, 잘못된 숫자와 자동 플래그의 null 처리를 검증한다.
 static bool dshow_polls() {
     Capture cap;
     camera_detail::Controls controls;
@@ -149,6 +159,7 @@ static bool dshow_polls() {
     return true;
 }
 
+// 현재값을 신뢰할 수 없는 백엔드가 기본값을 실제 촬영 조건으로 기록하지 못하게 한다.
 static bool unavailable_polls() {
     Capture cap;
     camera_detail::Controls controls;
@@ -163,12 +174,14 @@ static bool unavailable_polls() {
     return true;
 }
 
+// 네이티브 계약과 과거 OpenCV 경계를 함께 유지하되 결과는 각각 독립적으로 출력한다.
 int main() {
     bool ok = true;
     const auto run = [&](const char* name, bool success) {
         std::printf("%s: %s\n", name, success ? "PASS" : "FAIL");
         if (!success) ok = false;
     };
+    run("native_buffer_and_manual_contract", camera_detail::native_contract_test());
     run("closed_requests", closed_requests());
     run("profile_bounds", profile_bounds());
     run("msmf_writes", msmf_writes());

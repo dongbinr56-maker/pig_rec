@@ -1,34 +1,6 @@
-# 빌드 스크립트
-$ErrorActionPreference = "Stop"
-
-Write-Host "=== Pig Rec 빌드 ===" -ForegroundColor Cyan
-
-# 의존성 설치 (첫 실행 시)
-if (-not (Test-Path "tools\install_deps.ps1")) {
-    Write-Warn "tools\install_deps.ps1 이 없습니다. 먼저 의존성을 설치하세요."
-}
-
-# 빌드 디렉토리 생성
-if (-not (Test-Path "build")) {
-    New-Item -ItemType Directory -Path "build" | Out-Null
-}
-
-# CMake 구성
-Push-Location "build"
-cmake .. -G "Visual Studio 17 2022" -A x64 -DCMAKE_BUILD_TYPE=Release
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "CMake 구성 실패"
-    Pop-Location
-    exit 1
-}
-
-# 빌드
-cmake --build . --config Release
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "빌드 실패"
-    Pop-Location
-    exit 1
-}
-
-Pop-Location
-Write-Host "=== 빌드 완료: build\Release\PigRec.exe ===" -ForegroundColor Green
+﻿# 인수인계: 소스 개발용 빌드 별칭이다. 환경 준비를 생략하지 않고 setup.ps1로 위임하며 메인 앱 화면은 열지 않는다.
+# WithTests가 지정되면 Python이 필요한 회귀 검사도 수행한다. 단순 읽기 전용 검사 명령은 아니다.
+#requires -Version 5.1
+param([switch]$WithTests)
+$ErrorActionPreference = 'Stop'
+& (Join-Path $PSScriptRoot '..\setup.ps1') -NoLaunch -WithTests:$WithTests

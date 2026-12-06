@@ -11,3 +11,11 @@ build/
 output/
 logs/
 config.yaml
+config.ini
+*.mp4
+*.mkv
+*.avi
+__pycache__/
+*.pyc
+dist/
+.pigrec-reset-backups/
